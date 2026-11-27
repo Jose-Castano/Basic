@@ -33,8 +33,6 @@ struct Application
         Mem::Allocator& allocator;
         Core::Version runtime_version;
 
-        GPU::PhysicalDeviceID selected_physical_device;
-
         JobQueue main_queue;
 
         struct
