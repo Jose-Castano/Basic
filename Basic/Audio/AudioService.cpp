@@ -30,7 +30,7 @@ AudioService::~AudioService()
 void AudioService::update()
 {
     u32 frame_count = Audio::output_get_frame_count();
-    if(frame_count == 0)
+    if (frame_count == 0)
     {
         return;
     }
@@ -40,10 +40,10 @@ void AudioService::update()
     // getting enqueue plays
     Slice mixers_slice = mixers.slice();
 
-    for(usize frame_i = 0; frame_i < frame_count; frame_i++)
+    for (usize frame_i = 0; frame_i < frame_count; frame_i++)
     {
         Audio::Frame frame = Audio::Frame();
-        for(AudioService::Mixer& mixer : mixers_slice)
+        for (AudioService::Mixer& mixer : mixers_slice)
         {
             Audio::Frame mixer_frame = Audio::Frame();
             _mixer_mix(&mixer, &mixer_frame);
@@ -73,10 +73,10 @@ u32 AudioService::mixer_create(Collections::StringView mixer_name)
 
 u32 AudioService::mixer_get_by_name(Collections::StringView mixer_name)
 {
-    for(u32 i = 0; i < mixers.count; i++)
+    for (u32 i = 0; i < mixers.count; i++)
     {
         Mixer& mix = mixers.get(i);
-        if(mix.name.equals(mixer_name))
+        if (mix.name.equals(mixer_name))
         {
             return i;
         }
@@ -116,18 +116,18 @@ void AudioService::mixer_play(u32 mixer, Sound* sound, const PlayInfo& play_info
 
 void AudioService::_mixer_mix(Mixer* mixer, Audio::Frame* frame)
 {
-    if(mixer->plays.count == 0)
+    if (mixer->plays.count == 0)
     {
         return;
     }
 
-    for(usize play_i = 0; play_i < mixer->plays.count; play_i++)
+    for (usize play_i = 0; play_i < mixer->plays.count; play_i++)
     {
         AudioService::EnqueuePlay& enqueue_play = mixer->plays.get(play_i);
 
-        if(enqueue_play.frame_index >= enqueue_play.sound->get_frame_count())
+        if (enqueue_play.frame_index >= enqueue_play.sound->get_frame_count())
         {
-            if(enqueue_play.play_info.loop)
+            if (enqueue_play.play_info.loop)
             {
                 enqueue_play.frame_index = 0;
             }

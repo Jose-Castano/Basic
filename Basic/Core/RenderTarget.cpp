@@ -9,7 +9,7 @@ RenderTarget::RenderTarget(RenderDevice& render_device, GPU::TextureFormat rende
     const Vector2I& size)
 : data(render_device)
 {
-    for(u32 i = 0; i < MaxFramesInFlight; i++)
+    for (u32 i = 0; i < MaxFramesInFlight; i++)
     {
         data.textures[i] = GPU::texture_create(
             render_device.get_device(),
@@ -53,7 +53,7 @@ RenderTarget::RenderTarget(RenderDevice& render_device, GPU::TextureFormat rende
 
 RenderTarget::~RenderTarget()
 {
-    for(u32 i = 0; i < MaxFramesInFlight; i++)
+    for (u32 i = 0; i < MaxFramesInFlight; i++)
     {
         GPU::texture_view_destroy(get_texture_view(i));
      

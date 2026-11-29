@@ -47,17 +47,17 @@ void Application::event(const Event&) {}
 
 void Application::handle_event(const Event& e)
 {
-    if(e.type == EventType::WindowClose)
+    if (e.type == EventType::WindowClose)
     {
         const InputEventWindowClose& close_event = e.get<InputEventWindowClose>();
-        if(&close_event.window == &window)
+        if (&close_event.window == &window)
         {
             data.can_tick = false;
             data.window_closed = true;
         }
     }
     
-    if(data.can_tick)
+    if (data.can_tick)
     {
         event(e);
     }
@@ -70,7 +70,7 @@ void Application::pre_tick()
 
 void Application::tick()
 {
-    if(!data.can_tick)
+    if (!data.can_tick)
     {
         return;
     }
@@ -122,12 +122,12 @@ void Application::run()
 {
     initialize({.allocator = data.allocator});
 
-    while(!data.window_closed)
+    while (!data.window_closed)
     {
         pre_tick();
         window.poll();
 
-        if(data.can_tick)
+        if (data.can_tick)
         {
             tick();
         }

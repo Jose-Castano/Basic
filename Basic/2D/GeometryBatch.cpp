@@ -211,7 +211,7 @@ Slice<const GeometryBatch::Vertex> GeometryBatch::get_vertices() const
 
 void GeometryBatch::submit_renderpass(const TransientAllocation primitive_transient, PassResources& resources)
 {
-    for(const GeometryBatch::Batch& batch : get_batches())
+    for (const GeometryBatch::Batch& batch : get_batches())
     {
         GPU::command_buffer_bind_pipeline(resources.command_buffer,
             GPU::PipelineBindPoint::Graphics, batch.pipeline);
@@ -237,7 +237,7 @@ void GeometryBatch::submit_renderpass(const TransientAllocation primitive_transi
 void GeometryBatch::_try_begin_new_batch(GPU::PrimitiveTopology topology)
 {
     DebugAssert(state == RecordingState::Begin, "batcher is not open");
-    if(current_topology != topology || batches.empty())
+    if (current_topology != topology || batches.empty())
     {
         _set_topology(topology);
     }

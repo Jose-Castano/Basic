@@ -15,7 +15,7 @@ static void* _realloc(void* ptr, usize old_size, usize new_size)
     Mem::Allocator& allocator = current_rm->get_allocator();
 
     Slice old_mem = Slice(reinterpret_cast<u8*>(ptr), old_size);
-    if(ptr != nullptr && allocator.realloc(old_mem, new_size, alignof(usize)))
+    if (ptr != nullptr && allocator.realloc(old_mem, new_size, alignof(usize)))
     {
         return ptr;
     }
@@ -34,7 +34,7 @@ static void _free(void* ptr)
 {
     Mem::Allocator& allocator = current_rm->get_allocator();
     
-    if(ptr != nullptr)
+    if (ptr != nullptr)
     {
         allocator.free(
             Slice(reinterpret_cast<u8*>(ptr), 1)

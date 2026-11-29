@@ -74,7 +74,7 @@ void SceneManager::render(SceneRenderer& scene_renderer)
 
 void SceneManager::event(const Event& e)
 {
-    if(state == Null)
+    if (state == Null)
     {
         return; // Ignore when starting app
     }
@@ -106,7 +106,7 @@ void SceneManager::_switch_state(State new_state)
 
 void SceneManager::_try_delete_current_scene()
 {
-    if(current_scene != nullptr)
+    if (current_scene != nullptr)
     {
         Core::Mem::Destruct(*current_scene);
         allocator.free(Mem::to_bytes(Slice(current_scene, 1)));

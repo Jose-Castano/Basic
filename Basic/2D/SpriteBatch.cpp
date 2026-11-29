@@ -104,7 +104,7 @@ state(RecordingState::End)
         GPU::SamplerMipMapMode::Nearest,
     };
 
-    for(usize i = 0; i < u32(SpriteFilter::MaxCount); i++)
+    for (usize i = 0; i < u32(SpriteFilter::MaxCount); i++)
     {
         samplers[i] = GPU::sampler_create(render_device.get_device(),
             GPU::SamplerCreateInfo::create(gpu_filters[i], gpu_filters[i],
@@ -116,7 +116,7 @@ state(RecordingState::End)
 
 SpriteBatch::~SpriteBatch()
 {
-    for(usize i = 0; i < u32(SpriteFilter::MaxCount); i++)
+    for (usize i = 0; i < u32(SpriteFilter::MaxCount); i++)
     {
         GPU::sampler_destroy(samplers[i]);
     }
@@ -231,7 +231,7 @@ Slice<SpriteBatch::Vertex> SpriteBatch::get_vertices() const
 
 void SpriteBatch::submit_renderpass(const TransientAllocation sprite_transient, PassResources& resources)
 {
-    for(const SpriteBatch::Batch& batch : get_batches())
+    for (const SpriteBatch::Batch& batch : get_batches())
     {
         const GPU::DescriptorSetID set = resources.context.allocate_descriptor_set(batch.set_layout);
         
@@ -272,7 +272,7 @@ void SpriteBatch::_bind_to_batch(GPU::TextureViewID texture_view, SpriteFilter f
     DebugAssert(texture_view != GPU::TextureViewID::invalid(), "invalid texture view");
     DebugAssert(filter != SpriteFilter::MaxCount, "invalid filter");
 
-    if(current_texture_view == texture_view && current_filter == filter)
+    if (current_texture_view == texture_view && current_filter == filter)
     {
         return;
     }

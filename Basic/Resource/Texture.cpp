@@ -43,17 +43,17 @@ Error Texture2D::load_from_path(Collections::StringView path)
         buffer.ptr(), static_cast<int>(buffer.len), &size.width, &size.height, &channels, 0
     ));
 
-    if(pixels.null())
+    if (pixels.null())
     {
         return MakeError(ErrorCode::ImageCorrupted);
     }
     
     Image::ImageFormat image_format;
-    if(channels == 3)
+    if (channels == 3)
     {
         image_format = Image::ImageFormat::RGB8;
     }
-    else if(channels == 4)
+    else if (channels == 4)
     {
         image_format = Image::ImageFormat::RGBA8;
     }
@@ -87,7 +87,7 @@ Error Texture2D::load_from_raw(Image::ImageFormat image_format, const Vector2I& 
         .flags = Basic::TextureAllocateFlags(),
     };
 
-    if(texture_ref != Basic::GPUTextureID::invalid())
+    if (texture_ref != Basic::GPUTextureID::invalid())
     {
         resource_manager.get_gpu_resource_manager().destroy_texture(texture_ref);
     }

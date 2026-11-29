@@ -71,7 +71,7 @@ void FrameContext::reset()
 
 void FrameContext::syncronize_memory(GPU::CommandBufferID command_buffer)
 {
-    if(data.current_offset == 0)
+    if (data.current_offset == 0)
     {
         return;
     }

@@ -90,7 +90,7 @@ void RenderGraph::clear()
 void RenderGraph::compile()
 {
     PassBuilder builder{data.allocator};
-    for(Pass& pass : data.passes.iter())
+    for (Pass& pass : data.passes.iter())
     {
         pass.setup.call(builder);
         pass.writes.add_slice(builder.data.writes.slice());
@@ -109,7 +109,7 @@ void RenderGraph::execute(GPU::CommandBufferID command_buffer, const FrameInfo& 
     
     Collections::Array resolved_render_targets = Collections::Array<GPU::TextureViewID>(
         data.allocator, data.virtual_render_targets.count, {});
-    for(VirtualRenderTarget& vrt : data.virtual_render_targets.iter())
+    for (VirtualRenderTarget& vrt : data.virtual_render_targets.iter())
     {
         (void)resolved_render_targets.add(vrt.texture_view);
     }
@@ -124,7 +124,7 @@ void RenderGraph::execute(GPU::CommandBufferID command_buffer, const FrameInfo& 
 
     _begin_backbuffer(command_buffer, frame_info);
 
-    for(Pass& pass : data.passes.iter())
+    for (Pass& pass : data.passes.iter())
     {
         _execute_pass(allocator, command_buffer, pass, resources, frame_info);
     }
@@ -176,9 +176,9 @@ Vector2I RenderGraph::_resolve_extent_for_pass(PassResources&, Pass& pass, const
 {
     Vector2I extent = Vector2I();
 
-    for(const PassWriteAttachment& write_attachment : pass.writes.iter())
+    for (const PassWriteAttachment& write_attachment : pass.writes.iter())
     {
-        if(write_attachment.rt.is_backbuffer())
+        if (write_attachment.rt.is_backbuffer())
         {
             extent = frame_info.image_size;
         }
@@ -197,7 +197,7 @@ Slice<GPU::AttachmentInfo> RenderGraph::_resolve_attachments_for_pass(Mem::Alloc
     Slice<GPU::AttachmentInfo> resolved_attachments = allocator.array<GPU::AttachmentInfo>(
         pass.writes.count);
 
-    for(usize i = 0; i < pass.writes.count; i ++)
+    for (usize i = 0; i < pass.writes.count; i ++)
     {
         const PassWriteAttachment& attachment = pass.writes.get(i);
         GPU::TextureViewID texture_view = attachment.rt.is_backbuffer() ?
@@ -223,9 +223,9 @@ Slice<GPU::PipelineTextureBarrier> RenderGraph::_resolve_begin_barriers_for_pass
 {
     // do not put barries for the backbuffer attachment
     usize barrier_count = 0;
-    for(const PassWriteAttachment& attachment : pass.writes.iter())
+    for (const PassWriteAttachment& attachment : pass.writes.iter())
     {
-        if(attachment.rt.is_backbuffer())
+        if (attachment.rt.is_backbuffer())
         {
             continue;
         }
@@ -234,9 +234,9 @@ Slice<GPU::PipelineTextureBarrier> RenderGraph::_resolve_begin_barriers_for_pass
     Slice begin_barriers = allocator.array<GPU::PipelineTextureBarrier>(barrier_count + pass.textures.count);
 
     usize barrier_i = 0;
-    for(const PassWriteAttachment& attachment : pass.writes.iter())
+    for (const PassWriteAttachment& attachment : pass.writes.iter())
     {
-        if(attachment.rt.is_backbuffer())
+        if (attachment.rt.is_backbuffer())
         {
             continue;
         }
@@ -253,7 +253,7 @@ Slice<GPU::PipelineTextureBarrier> RenderGraph::_resolve_begin_barriers_for_pass
         barrier_i++;
     }
 
-    for(const PassTexture& texture : pass.textures.iter())
+    for (const PassTexture& texture : pass.textures.iter())
     {
         begin_barriers[barrier_i] = GPU::PipelineTextureBarrier
         {
@@ -275,9 +275,9 @@ Slice<GPU::PipelineTextureBarrier> RenderGraph::_resolve_end_barriers_for_pass(M
 {
     // do not put barries for the backbuffer attachment
     usize barrier_count = 0;
-    for(const PassWriteAttachment& attachment : pass.writes.iter())
+    for (const PassWriteAttachment& attachment : pass.writes.iter())
     {
-        if(attachment.rt.is_backbuffer())
+        if (attachment.rt.is_backbuffer())
         {
             continue;
         }
@@ -286,9 +286,9 @@ Slice<GPU::PipelineTextureBarrier> RenderGraph::_resolve_end_barriers_for_pass(M
     Slice end_barriers = allocator.array<GPU::PipelineTextureBarrier>(barrier_count + pass.textures.count);
 
     usize barrier_i = 0;
-    for(const PassWriteAttachment& attachment : pass.writes.iter())
+    for (const PassWriteAttachment& attachment : pass.writes.iter())
     {
-        if(attachment.rt.is_backbuffer())
+        if (attachment.rt.is_backbuffer())
         {
             continue;
         }

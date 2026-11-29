@@ -19,7 +19,7 @@ Image::Image(const ResourceCreateInfo& info)
 
 Image::~Image()
 {
-    if(!data.pixels.null())
+    if (!data.pixels.null())
     {
         allocator.free(data.pixels);
     }
@@ -40,16 +40,16 @@ Error Image::load_from_path(Collections::StringView path)
         buffer.ptr(), static_cast<int>(buffer.len), &data.size.width, &data.size.height, &channels, 0
     ));
 
-    if(data.pixels.null())
+    if (data.pixels.null())
     {
         return MakeError(ErrorCode::ImageCorrupted);
     }
     
-    if(channels == 3)
+    if (channels == 3)
     {
         data.format = ImageFormat::RGB8;
     }
-    else if(channels == 4)
+    else if (channels == 4)
     {
         data.format = ImageFormat::RGBA8;
     }

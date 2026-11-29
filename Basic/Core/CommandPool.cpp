@@ -22,12 +22,12 @@ free_command_buffers(info.allocator, 4, {})
 
 CommandPool::~CommandPool()
 {
-    for(GPU::CommandBufferID command_buffer : command_buffers.iter())
+    for (GPU::CommandBufferID command_buffer : command_buffers.iter())
     {
         GPU::command_buffer_free(command_buffer);
     }
 
-    for(GPU::FenceID fence : gpu_work_fences.iter())
+    for (GPU::FenceID fence : gpu_work_fences.iter())
     {
         GPU::fence_destroy(fence);
     }
@@ -37,7 +37,7 @@ CommandPool::~CommandPool()
 
 GPU::CommandBufferID CommandPool::acquire_command_buffer()
 {
-    if(!free_command_buffers.is_empty())
+    if (!free_command_buffers.is_empty())
     {
         return free_command_buffers.pop();
     }
@@ -50,7 +50,7 @@ GPU::FenceID CommandPool::execute(GPU::QueueID queue, const CommandPoolExecuteIn
 {
     // check for free command buffers
     GPU::FenceID fence = GPU::FenceID::invalid();
-    if(!gpu_free_fences.is_empty())
+    if (!gpu_free_fences.is_empty())
     {
         fence = gpu_free_fences.pop();
         GPU::fence_reset(Slice(&fence, 1));
@@ -87,7 +87,7 @@ GPU::FenceID CommandPool::execute_empty(GPU::QueueID queue, const CommandPoolExe
 {
     // check for free command buffers
     GPU::FenceID fence = GPU::FenceID::invalid();
-    if(!gpu_free_fences.is_empty())
+    if (!gpu_free_fences.is_empty())
     {
         fence = gpu_free_fences.pop();
         GPU::fence_reset(Slice(&fence, 1));
@@ -122,13 +122,13 @@ GPU::FenceID CommandPool::execute_empty(GPU::QueueID queue, const CommandPoolExe
 
 void CommandPool::wait_for_all()
 {
-    if(work_submited.count == 0)
+    if (work_submited.count == 0)
     {
         return;
     }
 
     Slice fences = allocator.array<GPU::FenceID>(work_submited.count);
-    for(usize i = 0; i < work_submited.count; i++)
+    for (usize i = 0; i < work_submited.count; i++)
     {
         fences[i] = work_submited.get(i).fence;
     }
@@ -140,17 +140,17 @@ void CommandPool::wait_for_all()
 
 void CommandPool::release_fence(GPU::FenceID fence)
 {
-    for(usize i = 0; i < work_submited.count; i++)
+    for (usize i = 0; i < work_submited.count; i++)
     {
         WorkSubmit& work_data = work_submited.get(i);
-        if(work_data.fence != fence)
+        if (work_data.fence != fence)
         {
             continue;
         }
 
         GPU::fence_reset(Slice(&work_data.fence, 1));
         gpu_free_fences.push(work_data.fence);
-        if(!work_data.empty)
+        if (!work_data.empty)
         {
             free_command_buffers.push(work_data.command_buffer);
         }
@@ -168,16 +168,16 @@ GPU::FenceID CommandPool::_alloc_new_fence()
 
 void CommandPool::_remove_finished_work()
 {
-    for(usize i = 0; i < work_submited.count; i++)
+    for (usize i = 0; i < work_submited.count; i++)
     {
         WorkSubmit& work_data = work_submited.get(i);
-        if(!GPU::fence_get_state(work_data.fence))
+        if (!GPU::fence_get_state(work_data.fence))
         {
             continue;
         }
 
         gpu_free_fences.push(work_data.fence);
-        if(!work_data.empty)
+        if (!work_data.empty)
         {
             free_command_buffers.push(work_data.command_buffer);
         }

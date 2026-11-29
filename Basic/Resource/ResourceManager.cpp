@@ -46,7 +46,7 @@ gpu_resource_manager(
 
 ResourceManager::~ResourceManager()
 {
-    for(auto& it : resources.iter())
+    for (auto& it : resources.iter())
     {
         RMDebugInfo("Destroying the resource '{}'", it.first);
         Core::Mem::Destruct(*it.second.resource);
@@ -129,7 +129,7 @@ Collections::Result<Resource*, Error> ResourceManager::_load_image(Collections::
 Collections::Result<Resource*, Error> ResourceManager::_load_texture_2d(Collections::StringView path)
 {
     Texture2D* tex = nullptr;
-    if(resources.has(path))
+    if (resources.has(path))
     {
         tex = reinterpret_cast<Texture2D*>(resources.get(path).resource);
     }

@@ -20,7 +20,7 @@ render_finished_semaphores(info.allocator, info.swap_chain.get_image_count(), {}
     frame_index = 0;
 
     Core::Mem::Placement(frames);
-    for(RenderFrame& frame : frames)
+    for (RenderFrame& frame : frames)
     {
         frame.present_complete_semaphore = GPU::semaphore_create(render_device.get_device(), {}),
         frame.in_flight_fence = GPU::FenceID::invalid();
@@ -43,7 +43,7 @@ Renderer::~Renderer()
         GPU::semaphore_destroy(sem);
     });
 
-    for(const RenderFrame& frame : frames)
+    for (const RenderFrame& frame : frames)
     {
         GPU::semaphore_destroy(frame.present_complete_semaphore);
     }
@@ -53,7 +53,7 @@ FrameInfo Renderer::begin_frame()
 {
     RenderFrame& frame = frames[frame_index];
 
-    if(frame.in_flight_fence != GPU::FenceID::invalid())
+    if (frame.in_flight_fence != GPU::FenceID::invalid())
     {
         GPU::fence_wait_for(Slice(&frame.in_flight_fence, 1), true, Core::MaxValue<u64>);
     }
@@ -69,7 +69,7 @@ FrameInfo Renderer::begin_frame()
         &image_index,
         frame.present_complete_semaphore
     );
-    if(image_acquired && frame.in_flight_fence != GPU::FenceID::invalid())
+    if (image_acquired && frame.in_flight_fence != GPU::FenceID::invalid())
     {
         command_pool.release_fence(frame.in_flight_fence);
         frame.in_flight_fence = GPU::FenceID::invalid();
@@ -78,7 +78,7 @@ FrameInfo Renderer::begin_frame()
     FrameFlags frame_flags = FrameFlags();
     GPU::TextureID image = GPU::TextureID::invalid();
     GPU::TextureViewID image_view = GPU::TextureViewID::invalid();
-    if(image_index == Core::MaxValue<u32> && image_acquired)
+    if (image_index == Core::MaxValue<u32> && image_acquired)
     {
         const GPU::SemaphoreID present_complete_semaphore = frame.present_complete_semaphore;
         frame.in_flight_fence = command_pool.execute_empty(
@@ -90,7 +90,7 @@ FrameInfo Renderer::begin_frame()
             }
         );
     }
-    else if(image_acquired && image_index != Core::MaxValue<u32>)
+    else if (image_acquired && image_index != Core::MaxValue<u32>)
     {
         frame_flags |= FrameFlags::Acquired;
         image = swap_chain.get_image(image_index).image;    

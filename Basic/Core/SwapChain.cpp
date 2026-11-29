@@ -19,7 +19,7 @@ SwapChain::~SwapChain()
 {
     _free_images();
 
-    if(swap_chain.is_valid())
+    if (swap_chain.is_valid())
     {
         GPU::swap_chain_destroy(swap_chain);
     }
@@ -27,12 +27,12 @@ SwapChain::~SwapChain()
 
 bool SwapChain::acquire_image(u32* image_index, GPU::SemaphoreID present_complete)
 {
-    if(pending_rebuild)
+    if (pending_rebuild)
     {
         _rebuild();
     }
 
-    if(!is_valid_swap_chain && !_try_rebuild())
+    if (!is_valid_swap_chain && !_try_rebuild())
     {
         return false;
     }
@@ -47,13 +47,13 @@ bool SwapChain::acquire_image(u32* image_index, GPU::SemaphoreID present_complet
         image_index
     );
 
-    if(result == GPU::AcquireResult::Suboptimal)
+    if (result == GPU::AcquireResult::Suboptimal)
     {
         pending_rebuild = true;
         return true;
     }
     
-    if(result == GPU::AcquireResult::OutOfDate)
+    if (result == GPU::AcquireResult::OutOfDate)
     {
         return false;
     }
@@ -74,7 +74,7 @@ bool SwapChain::present(const u32 image_index, const Slice<const GPU::SemaphoreI
         }
     );
 
-    if(result == GPU::AcquireResult::Suboptimal || result == GPU::AcquireResult::OutOfDate)
+    if (result == GPU::AcquireResult::Suboptimal || result == GPU::AcquireResult::OutOfDate)
     {
         return _try_rebuild();
     }
@@ -84,7 +84,7 @@ bool SwapChain::present(const u32 image_index, const Slice<const GPU::SemaphoreI
 
 void SwapChain::set_present_mode(GPU::PresentMode new_present_mode)
 {
-    if(present_mode != new_present_mode)
+    if (present_mode != new_present_mode)
     {
         present_mode = new_present_mode;
         pending_rebuild = true;
@@ -94,7 +94,7 @@ void SwapChain::set_present_mode(GPU::PresentMode new_present_mode)
 void SwapChain::_init_images()
 {
     images.resize(GPU::swap_chain_get_image_count(swap_chain));
-    for(usize i = 0; i < images.count; i++)
+    for (usize i = 0; i < images.count; i++)
     {
         ImageInfo& image_info = images.get(i);
         image_info.image = GPU::swap_chain_get_image(swap_chain, i);
@@ -113,7 +113,7 @@ void SwapChain::_rebuild()
 
     _free_images();
     
-    if(swap_chain.is_valid())
+    if (swap_chain.is_valid())
     {
         is_valid_swap_chain = false;
         pending_rebuild = true;
@@ -122,7 +122,7 @@ void SwapChain::_rebuild()
     }
 
     image_size = window.get_size();
-    if(image_size.x == 0 || image_size.y == 0
+    if (image_size.x == 0 || image_size.y == 0
         || image_size.x < 0 || image_size.y < 0)
     {
         return;

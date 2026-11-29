@@ -17,7 +17,7 @@ GenericGPUMemoryAllocator::~GenericGPUMemoryAllocator()
 {
     (void)staging_heaps.iter().for_each([](StagingHeap& staging_heap)
     {
-        if(Core::HasValue(staging_heap.flags & StagingFlags::Mapped))
+        if (Core::HasValue(staging_heap.flags & StagingFlags::Mapped))
         {
             GPU::memory_heap_unmap(staging_heap.heap, staging_heap.mapped_buffer);
         }
@@ -39,30 +39,30 @@ GPUMemoryAllocationID GenericGPUMemoryAllocator::allocate(AllocationTag tag, con
     GPUMemoryAllocationID allocation_id = GPUMemoryAllocationID::invalid();
     
     // First step check in the current available heaps.
-    for(Heap& heap : heaps.iter())
+    for (Heap& heap : heaps.iter())
     {
-        if(allocation_id != GPUMemoryAllocationID::invalid())
+        if (allocation_id != GPUMemoryAllocationID::invalid())
         {
             break;
         }
         
         GPUMemoryAllocationID alloc_current_id = heap.first_allocation;
-        for(;alloc_current_id != GPUMemoryAllocationID::invalid();)
+        for (;alloc_current_id != GPUMemoryAllocationID::invalid();)
         {
             Allocation& allocation = allocations.get(alloc_current_id);
-            if(!allocation.free)
+            if (!allocation.free)
             {
                 alloc_current_id = allocation.next;
                 continue;
             }
 
             // not compatible heap.
-            if(allocation.tag != tag)
+            if (allocation.tag != tag)
             {
                 continue;
             }
             
-            if(allocation.size >= aligned_size)
+            if (allocation.size >= aligned_size)
             {
                 allocation_id = alloc_current_id;
                 break;
@@ -70,7 +70,7 @@ GPUMemoryAllocationID GenericGPUMemoryAllocator::allocate(AllocationTag tag, con
         }
     }
 
-    if(allocation_id != GPUMemoryAllocationID::invalid())
+    if (allocation_id != GPUMemoryAllocationID::invalid())
     {
         Allocation& allocation = allocations.get(allocation_id);
         allocation.free = false;
@@ -106,14 +106,14 @@ void GenericGPUMemoryAllocator::free(GPUMemoryAllocationID allocation)
 GPU::BufferID GenericGPUMemoryAllocator::begin_staging(usize size)
 {
     GPU::BufferID buffer = GPU::BufferID::invalid();
-    for(StagingHeap& staging_heap : staging_heaps.iter())
+    for (StagingHeap& staging_heap : staging_heaps.iter())
     {
-        if(Core::HasValue(staging_heap.flags & StagingFlags::Allocated))
+        if (Core::HasValue(staging_heap.flags & StagingFlags::Allocated))
         {
             continue;
         }
 
-        if(staging_heap.heap_size < size)
+        if (staging_heap.heap_size < size)
         {
             continue;
         }
@@ -123,7 +123,7 @@ GPU::BufferID GenericGPUMemoryAllocator::begin_staging(usize size)
         break;
     }
 
-    if(buffer == GPU::BufferID::invalid())
+    if (buffer == GPU::BufferID::invalid())
     {
         buffer = GPU::buffer_create(device,
             GPU::BufferCreateInfo::create(GPU::BufferUsage::TransferSource, size));
@@ -157,9 +157,9 @@ GPU::BufferID GenericGPUMemoryAllocator::begin_staging(usize size)
 
 void GenericGPUMemoryAllocator::end_staging(GPU::BufferID staging_buffer)
 {
-    for(StagingHeap& staging_heap : staging_heaps.iter())
+    for (StagingHeap& staging_heap : staging_heaps.iter())
     {
-        if(staging_heap.buffer == staging_buffer)
+        if (staging_heap.buffer == staging_buffer)
         {
             staging_heap.flags ^= StagingFlags::Allocated;
             return;
@@ -169,14 +169,14 @@ void GenericGPUMemoryAllocator::end_staging(GPU::BufferID staging_buffer)
 
 Slice<u8> GenericGPUMemoryAllocator::map_staging(GPU::BufferID staging_buffer)
 {
-    for(StagingHeap& staging_heap : staging_heaps.iter())
+    for (StagingHeap& staging_heap : staging_heaps.iter())
     {
-        if(staging_heap.buffer != staging_buffer)
+        if (staging_heap.buffer != staging_buffer)
         {
             continue;
         }
 
-        if(!Core::HasValue(staging_heap.flags & StagingFlags::Mapped))
+        if (!Core::HasValue(staging_heap.flags & StagingFlags::Mapped))
         {
             staging_heap.mapped_buffer = GPU::memory_heap_map(staging_heap.heap, 0, staging_heap.heap_size);
             staging_heap.flags |= StagingFlags::Mapped;
@@ -190,14 +190,14 @@ Slice<u8> GenericGPUMemoryAllocator::map_staging(GPU::BufferID staging_buffer)
 
 void GenericGPUMemoryAllocator::unmap_staging(GPU::BufferID staging_buffer, const Slice<u8>& memory)
 {
-    for(StagingHeap& staging_heap : staging_heaps.iter())
+    for (StagingHeap& staging_heap : staging_heaps.iter())
     {
-        if(staging_heap.buffer != staging_buffer)
+        if (staging_heap.buffer != staging_buffer)
         {
             continue;
         }
 
-        if(Core::HasValue(staging_heap.flags & StagingFlags::Mapped))
+        if (Core::HasValue(staging_heap.flags & StagingFlags::Mapped))
         {
             GPU::memory_heap_unmap(staging_heap.heap, memory);
             staging_heap.flags ^= StagingFlags::Mapped;
@@ -231,7 +231,7 @@ Slice<u8> GenericGPUMemoryAllocator::allocation_map(GPUMemoryAllocationID alloca
     FailOn(heap.tag != AllocationTag::Staging, "can't map this kind of allocation");
 
     heap.map_count++;
-    if(heap.mapped.null())
+    if (heap.mapped.null())
     {
         heap.mapped = GPU::memory_heap_map(heap.heap, 0, heap.heap_size);
     }
@@ -247,7 +247,7 @@ void GenericGPUMemoryAllocator::allocation_unmap(GPUMemoryAllocationID allocatio
     FailOn(heap.tag != AllocationTag::Staging, "can't unmap this kind of allocation");  
 
     heap.map_count--;
-    if(heap.map_count == 0)
+    if (heap.map_count == 0)
     {
         GPU::memory_heap_unmap(heap.heap, heap.mapped);
     }
@@ -255,9 +255,9 @@ void GenericGPUMemoryAllocator::allocation_unmap(GPUMemoryAllocationID allocatio
 
 GenericGPUMemoryAllocator::Heap& GenericGPUMemoryAllocator::_request_heap_for(AllocationTag tag, usize size, GPU::HeapUsage heap_usage)
 {
-    for(Heap& heap : heaps.iter())
+    for (Heap& heap : heaps.iter())
     {
-        if(heap.tag == tag && heap.heap_usage == heap_usage)
+        if (heap.tag == tag && heap.heap_usage == heap_usage)
         {
             return heap;
         }
@@ -269,7 +269,7 @@ GenericGPUMemoryAllocator::Heap& GenericGPUMemoryAllocator::_request_heap_for(Al
 GenericGPUMemoryAllocator::Heap& GenericGPUMemoryAllocator::_create_heap(AllocationTag tag, usize size, GPU::HeapUsage heap_usage)
 {
     GPU::HeapUsage required_heap_usage = heap_usage;
-    if(tag == AllocationTag::Staging && required_heap_usage == GPU::HeapUsage::GPUExclusive)
+    if (tag == AllocationTag::Staging && required_heap_usage == GPU::HeapUsage::GPUExclusive)
     {
         required_heap_usage = GPU::HeapUsage::CPUGPUCoherent;
     }

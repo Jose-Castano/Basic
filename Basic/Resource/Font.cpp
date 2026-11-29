@@ -17,7 +17,7 @@ static void load_theme(Mem::Allocator& allocator, const Slice<u8>& font_file_con
     
     bool success = false;
     i32 width = 512;
-    while(success == false)
+    while (success == false)
     {
         Slice pixels = allocator.alloc(i64(width * width), 16);
 
@@ -28,7 +28,7 @@ static void load_theme(Mem::Allocator& allocator, const Slice<u8>& font_file_con
             f32(theme.font_size), 0, Font::MinimumGlyphCount, ranges
         );
 
-        if(result != 1)
+        if (result != 1)
         {
             width *= 2;
             stbtt_PackEnd(&pack_context);
